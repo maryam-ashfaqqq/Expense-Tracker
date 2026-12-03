@@ -1,5 +1,6 @@
 import { useEffect, useState } from 'react'
 import { useFinance } from '../context/FinanceContext.jsx'
+import { ForgotPassword } from './ForgotPassword.jsx'
 import { btnGold, field, label } from '../lib/ui.js'
 
 export function LoginScreen() {
@@ -9,15 +10,18 @@ export function LoginScreen() {
   const [email, setEmail] = useState('')
   const [password, setPassword] = useState('')
   const [error, setError] = useState('')
+  const [notice, setNotice] = useState('')
   const [pending, setPending] = useState(false)
+  const [panel, setPanel] = useState('auth')
 
   useEffect(() => {
-    document.title = mode === 'login' ? 'Sign in · Aurum' : 'Create account · Aurum'
-  }, [mode])
+    document.title = panel === 'forgot' ? 'Forgot password · Aurum' : mode === 'login' ? 'Sign in · Aurum' : 'Create account · Aurum'
+  }, [mode, panel])
 
   function switchMode(next) {
     setMode(next)
     setError('')
+    setNotice('')
   }
 
   async function submit(event) {
@@ -83,6 +87,23 @@ export function LoginScreen() {
       </section>
 
       <section className="grid place-items-center bg-ivory px-6 py-12 dark:bg-ink">
+        {panel === 'forgot' ? (
+          <ForgotPassword
+            initialEmail={email}
+            onBack={() => {
+              setPanel('auth')
+              setMode('login')
+              setError('')
+            }}
+            onSuccess={(message) => {
+              setPanel('auth')
+              setMode('login')
+              setPassword('')
+              setError('')
+              setNotice(message || 'Password changed successfully')
+            }}
+          />
+        ) : (
         <form onSubmit={submit} className="w-full max-w-md" noValidate>
           <p className={label}>{mode === 'login' ? 'Welcome' : 'New ledger'}</p>
           <h2 className="mt-3 font-serif text-4xl text-midnight dark:text-ivory">
@@ -93,6 +114,7 @@ export function LoginScreen() {
               ? 'Sign in with your email. Each ledger is private to that account.'
               : 'A new ledger starts empty. After you sign in, Load Demo Data fills June through November 2026.'}
           </p>
+          {notice ? <p className="mt-4 text-sm font-medium text-income">{notice}</p> : null}
 
           {mode === 'signup' ? (
             <label className="mt-8 block" htmlFor="signup-name">
@@ -125,10 +147,12 @@ export function LoginScreen() {
               onChange={(event) => {
                 setEmail(event.target.value)
                 setError('')
+                setNotice('')
               }}
             />
           </label>
 
+          <input type="text" name="username" autoComplete="username" style={{ display: 'none' }} />
           <label className="mt-4 block" htmlFor="auth-password">
             <span className="mb-2 block text-sm font-medium">Password</span>
             <input
@@ -142,8 +166,23 @@ export function LoginScreen() {
                 setPassword(event.target.value)
                 setError('')
               }}
-            />
+              />
           </label>
+          {mode === 'login' ? (
+            <div className="mt-2 flex justify-end">
+              <button
+                type="button"
+                className="text-sm font-medium text-gold-deep hover:text-gold dark:text-gold"
+                onClick={() => {
+                  setPanel('forgot')
+                  setError('')
+                  setNotice('')
+                }}
+              >
+                Forgot Password?
+              </button>
+            </div>
+          ) : null}
 
           {error ? <p className="mt-2 text-sm text-expense">{error}</p> : null}
           <button className={`${btnGold} mt-6 w-full py-3`} type="submit" disabled={pending}>
@@ -157,6 +196,7 @@ export function LoginScreen() {
             {mode === 'login' ? 'Create an account' : 'Already have an account? Sign in'}
           </button>
         </form>
+        )}
       </section>
     </div>
   )

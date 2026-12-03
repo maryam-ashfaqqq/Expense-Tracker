@@ -65,6 +65,24 @@ export const Transaction = sequelize.define(
   },
 )
 
+export const PasswordReset = sequelize.define(
+  'PasswordReset',
+  {
+    id: { type: DataTypes.INTEGER, primaryKey: true, autoIncrement: true },
+    email: { type: DataTypes.STRING(255), allowNull: false },
+    code: { type: DataTypes.STRING(6), allowNull: false },
+    expiresAt: { type: DataTypes.DATE, allowNull: false },
+    resetToken: { type: DataTypes.STRING(64), allowNull: true },
+    resetTokenExpiresAt: { type: DataTypes.DATE, allowNull: true },
+  },
+  {
+    tableName: 'password_resets',
+    underscored: true,
+    updatedAt: false,
+    indexes: [{ fields: ['email'] }],
+  },
+)
+
 User.hasMany(Transaction, { foreignKey: 'userId', onDelete: 'CASCADE' })
 User.hasMany(Budget, { foreignKey: 'userId', onDelete: 'CASCADE' })
 User.hasMany(Recurring, { foreignKey: 'userId', onDelete: 'CASCADE' })

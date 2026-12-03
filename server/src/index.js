@@ -64,7 +64,8 @@ app.use((error, _req, res, next) => {
   }
   const status = error.status || 500
   if (status >= 500) console.error(error)
-  res.status(status).json({ message: status >= 500 ? 'Something went wrong. Please try again.' : error.message })
+  const message = error.expose || status < 500 ? error.message : 'Something went wrong. Please try again.'
+  res.status(status).json({ message })
 })
 
 try {
